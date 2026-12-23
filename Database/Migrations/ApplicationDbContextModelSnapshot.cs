@@ -53,6 +53,73 @@ namespace MinimalNow.Database.Migrations
 
                     b.ToTable("Autores", (string)null);
                 });
+
+            modelBuilder.Entity("MinimalNow.Features.Libros.LibroAutorEntity", b =>
+                {
+                    b.Property<int>("LibroId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("AutorId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("LibroId", "AutorId");
+
+                    b.HasIndex("AutorId");
+
+                    b.ToTable("LibrosAutores", (string)null);
+                });
+
+            modelBuilder.Entity("MinimalNow.Features.Libros.LibroEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("AnioPublicacion")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Descripcion")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Isbn")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Titulo")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Libros", (string)null);
+                });
+
+            modelBuilder.Entity("MinimalNow.Features.Libros.LibroAutorEntity", b =>
+                {
+                    b.HasOne("MinimalNow.Features.Autores.AutorEntity", "Autor")
+                        .WithMany()
+                        .HasForeignKey("AutorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("MinimalNow.Features.Libros.LibroEntity", "Libro")
+                        .WithMany("LibrosAutores")
+                        .HasForeignKey("LibroId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Autor");
+
+                    b.Navigation("Libro");
+                });
+
+            modelBuilder.Entity("MinimalNow.Features.Libros.LibroEntity", b =>
+                {
+                    b.Navigation("LibrosAutores");
+                });
 #pragma warning restore 612, 618
         }
     }

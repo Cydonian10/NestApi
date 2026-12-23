@@ -1,6 +1,8 @@
 using MinimalNow.Features.Autores;
+using MinimalNow.Features.Libros;
 using MinimalNow.Database;
 using Microsoft.EntityFrameworkCore;
+using FluentValidation;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,6 +15,10 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 builder.Services.AddScoped<ICrearAutorUseCase, CrearAutorUseCase>();
 builder.Services.AddScoped<IListarAutoresUseCase, ListarAutoresUseCase>();
 
+builder.Services.AddScoped<ICrearLibroUseCase, CrearLibroUseCase>();
+builder.Services.AddScoped<IListarLibrosUseCase, ListarLibrosUseCase>();
+builder.Services.AddScoped<IValidator<CrearLibroDto>, CrearLibroValidator>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -24,6 +30,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 app.MapAutoresEndpoints();
+app.MapLibrosEndpoints();
 
 app.Run();
 
