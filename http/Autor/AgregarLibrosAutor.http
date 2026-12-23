@@ -1,0 +1,13 @@
+@host = http://localhost:5072
+@autorId = 1
+
+POST {{host}}/autores/{{autorId}}/libros
+Content-Type: application/json
+Accept: application/json
+
+{
+  "libros": [
+    { "titulo": "El otoño del patriarca", "anioPublicacion": 1975 },
+    { "titulo": "Crónica de una muerte anunciada", "anioPublicacion": 1981 }
+  ]
+}

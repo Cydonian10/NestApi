@@ -34,6 +34,14 @@ public static class AutorEnpoint
       return Results.Created((string?)null, resultado);
     }).WithName("CrearAutorConLibros");
 
+    grupo.MapPost("/{autorId:int}/libros", async (int autorId, AgregarLibrosAutorDto dto, IValidator<AgregarLibrosAutorDto> validator, IAgregarLibrosAutorUseCase casoDeUso, CancellationToken cancellationToken) =>
+    {
+      var validacion = await validator.ValidateAsync(dto, cancellationToken);
+      if (!validacion.IsValid) return Results.ValidationProblem(validacion.ToDictionary());
+      var resultado = await casoDeUso.EjecutarAsync(autorId, dto, cancellationToken);
+      return resultado is null ? Results.NotFound() : Results.Created((string?)null, resultado);
+    }).WithName("AgregarLibrosAutor");
+
     return grupo;
   }
 }
