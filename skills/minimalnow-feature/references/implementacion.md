@@ -15,7 +15,7 @@ Usa el nombre plural de la funcionalidad para la feature y el singular para la c
 
 ## 3. Casos de uso
 
-En `UseCases/Libro/` crea una interfaz y una implementación por operación, cada una en su propio archivo. Inyecta `ApplicationDbContext` directamente. Evita introducir repositorios.
+En `UseCases/Libro/` crea una carpeta por operación, con su interfaz y su implementación juntas. Por ejemplo, `CrearLibro/ICrearLibroUseCase.cs` y `CrearLibro/CrearLibroUseCase.cs`, y `ListarLibros/IListarLibrosUseCase.cs` y `ListarLibros/ListarLibrosUseCase.cs`. Aplica la misma organización a otros recursos, como `UseCases/Autor/CrearAutor/`. Inyecta `ApplicationDbContext` directamente. Evita introducir repositorios.
 
 | Contrato | Firma de EjecutarAsync | Implementación |
 | --- | --- | --- |
@@ -24,7 +24,13 @@ En `UseCases/Libro/` crea una interfaz y una implementación por operación, cad
 
 Para subrecursos incluye el identificador del padre en la firma. En `Program.cs` registra cada par con `AddScoped<Interfaz, Implementacion>()` antes de `Build()`.
 
-## 4. Rutas y ejemplos ejecutables
+## 4. Validaciones
+
+- Para entradas que requieran validación, crea un validador por DTO en `features/Libros/validators/`, siguiendo `CrearLibroValidator.cs`. Usa `AbstractValidator<T>` de FluentValidation y registra `IValidator<T>` con su implementación en `Program.cs`.
+- Valida campos obligatorios, longitud, rangos y listas según las reglas del recurso. Mantén los límites coherentes con la configuración de EF Core. La existencia de entidades relacionadas puede comprobarse en el caso de uso.
+- En el endpoint inyecta el validador, llama a `ValidateAsync(dto, cancellationToken)` y devuelve `Results.ValidationProblem(validacion.ToDictionary())` si falla. Continúa con el caso de uso solo si la entrada es válida.
+
+## 5. Rutas y ejemplos ejecutables
 
 Sigue la grafía actual de `Enpoints/Autor/AutorEnpoint.cs`. En `Enpoints/Libro/LibroEnpoint.cs` define `MapLibrosEndpoints`, agrupa en `/libros` con etiqueta Libros y llama a `app.MapLibrosEndpoints()` antes de `Run()`. Reutiliza el grupo si existe. Inyecta cada interfaz y pasa el token de la petición a `EjecutarAsync`.
 
@@ -44,12 +50,13 @@ Accept: application/json
 
 {
   "titulo": "El jardín de la tarde",
-  "fechaPublicacion": "2025-05-16"
+  "anioPublicacion": 2025,
+  "autoresIds": []
 }
 ```
 
 Para listar, repite la declaración de host, usa `GET {{host}}/libros/` y `Accept: application/json` sin cuerpo. Agrega un archivo por cada operación adicional.
 
-## 5. Verificación
+## 6. Verificación
 
 Ejecuta `dotnet build` con la migración incluida y las pruebas pertinentes si existen. Si hay una base de prueba disponible con el esquema actualizado, comprueba POST y luego GET verificando que el ID devuelto aparezca en la lista. Comprueba los errores de validación relevantes. Distingue compilación de pruebas HTTP efectivamente realizadas.
