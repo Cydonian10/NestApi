@@ -1,0 +1,4 @@
+@host = http://localhost:5072
+
+GET {{host}}/autores/
+Accept: application/json

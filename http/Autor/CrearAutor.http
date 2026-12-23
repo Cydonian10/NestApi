@@ -1,0 +1,13 @@
+@host = http://localhost:5072
+
+POST {{host}}/autores/
+Content-Type: application/json
+Accept: application/json
+
+{
+  "nombre": "Gabriel García Márquez",
+  "fechaNacimiento": "1927-03-06",
+  "ciudadOrigen": "Aracataca",
+  "paisOrigen": "Colombia",
+  "biografia": "Escritor y periodista colombiano."
+}

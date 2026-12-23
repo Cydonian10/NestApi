@@ -1,0 +1,6 @@
+@MinimalNow_HostAddress = http://localhost:5072
+
+GET {{MinimalNow_HostAddress}}/autores/
+Accept: application/json
+
+###
