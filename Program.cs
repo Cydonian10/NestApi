@@ -14,6 +14,9 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 
 builder.Services.AddScoped<ICrearAutorUseCase, CrearAutorUseCase>();
 builder.Services.AddScoped<IListarAutoresUseCase, ListarAutoresUseCase>();
+builder.Services.AddScoped<IListarAutoresConLibrosUseCase, ListarAutoresConLibrosUseCase>();
+builder.Services.AddScoped<ICrearAutorConLibrosUseCase, CrearAutorConLibrosUseCase>();
+builder.Services.AddScoped<IValidator<CrearAutorConLibrosDto>, CrearAutorConLibrosValidator>();
 
 builder.Services.AddScoped<ICrearLibroUseCase, CrearLibroUseCase>();
 builder.Services.AddScoped<IListarLibrosUseCase, ListarLibrosUseCase>();

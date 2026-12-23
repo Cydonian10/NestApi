@@ -1,8 +1,21 @@
+using MinimalNow.Features.Libros;
+
 namespace MinimalNow.Features.Autores;
 
 /// <summary>Conversiones entre los datos y la entidad de autor.</summary>
 public static class AutorMapper
 {
+  /// <summary>Convierte un autor y sus libros cargados en un DTO de respuesta.</summary>
+  public static AutorConLibrosDto ToAutorConLibrosDto(this AutorEntity autor, IEnumerable<LibroEntity> libros)
+  {
+    var datos = autor.ToDto();
+    return new AutorConLibrosDto(
+      datos.Id, datos.Nombre, datos.FechaNacimiento, datos.Edad,
+      datos.CiudadOrigen, datos.PaisOrigen, datos.Biografia,
+      libros.Select(libro => new LibroDeAutorDto(
+        libro.Id, libro.Titulo, libro.AnioPublicacion, libro.Descripcion, libro.Isbn)).ToList());
+  }
+
   /// <summary>Convierte los datos de creación en una entidad.</summary>
   public static AutorEntity ToEntity(this CrearAutorDto dto) => new()
   {

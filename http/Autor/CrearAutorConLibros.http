@@ -1,0 +1,16 @@
+@host = http://localhost:5072
+
+POST {{host}}/autores/con-libros
+Content-Type: application/json
+Accept: application/json
+
+{
+  "nombre": "Gabriel García Márquez",
+  "fechaNacimiento": "1927-03-06",
+  "ciudadOrigen": "Aracataca",
+  "paisOrigen": "Colombia",
+  "libros": [
+    { "titulo": "Cien años de soledad", "anioPublicacion": 1967 },
+    { "titulo": "El amor en los tiempos del cólera", "anioPublicacion": 1985 }
+  ]
+}

@@ -3,6 +3,16 @@ namespace MinimalNow.Features.Libros;
 
 public static class LibroMapper
 {
+  /// <summary>Convierte los datos de un libro nuevo y lo vincula con su autor.</summary>
+  public static LibroEntity ToEntity(this LibroNuevoDto dto, AutorEntity autor) => new()
+  {
+    Titulo = dto.Titulo.Trim(),
+    AnioPublicacion = dto.AnioPublicacion,
+    Descripcion = dto.Descripcion,
+    Isbn = dto.Isbn,
+    LibrosAutores = [new LibroAutorEntity { Autor = autor }]
+  };
+
   public static LibroEntity ToEntity(this CrearLibroDto dto) => new()
   {
     Titulo = dto.Titulo.Trim(),
