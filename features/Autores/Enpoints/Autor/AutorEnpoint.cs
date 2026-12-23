@@ -1,4 +1,4 @@
-using FluentValidation;
+using MinimalNow.Common;
 
 namespace MinimalNow.Features.Autores;
 
@@ -19,28 +19,46 @@ public static class AutorEnpoint
         Results.Ok(await casoDeUso.EjecutarAsync(cancellationToken)))
         .WithName("ListarAutoresConLibros");
 
-    grupo.MapPost("/", async (CrearAutorDto dto, ICrearAutorUseCase casoDeUso, CancellationToken cancellationToken) =>
+    grupo.MapPost("/", async (
+      CrearAutorDto dto, ICrearAutorUseCase caso, CancellationToken ct) =>
     {
-      var autor = await casoDeUso.EjecutarAsync(dto, cancellationToken);
-      return Results.Created((string?)null, autor);
+      var resultado = await caso.EjecutarAsync(dto, ct);
+      return resultado.ToHttpResult(valor => Results.Created((string?)null, valor));
     })
-        .WithName("CrearAutor");
+    .WithName("CrearAutor")
+    .Produces<AutorDto>(StatusCodes.Status201Created)
+    .ProducesValidationProblem();
 
-    grupo.MapPost("/con-libros", async (CrearAutorConLibrosDto dto, IValidator<CrearAutorConLibrosDto> validator, ICrearAutorConLibrosUseCase casoDeUso, CancellationToken cancellationToken) =>
+    grupo.MapPost("/con-libros", async (
+      CrearAutorConLibrosDto dto, ICrearAutorConLibrosUseCase caso, CancellationToken ct) =>
     {
-      var validacion = await validator.ValidateAsync(dto, cancellationToken);
-      if (!validacion.IsValid) return Results.ValidationProblem(validacion.ToDictionary());
-      var resultado = await casoDeUso.EjecutarAsync(dto, cancellationToken);
-      return Results.Created((string?)null, resultado);
-    }).WithName("CrearAutorConLibros");
+      var resultado = await caso.EjecutarAsync(dto, ct);
+      return resultado.ToHttpResult(valor => Results.Created((string?)null, valor));
+    })
+    .WithName("CrearAutorConLibros")
+    .Produces<AutorConLibrosDto>(StatusCodes.Status201Created)
+    .ProducesValidationProblem();
 
-    grupo.MapPost("/{autorId:int}/libros", async (int autorId, AgregarLibrosAutorDto dto, IValidator<AgregarLibrosAutorDto> validator, IAgregarLibrosAutorUseCase casoDeUso, CancellationToken cancellationToken) =>
+    grupo.MapPost("/{autorId:int}/libros", async (
+      int autorId, AgregarLibrosAutorDto dto, IAgregarLibrosAutorUseCase caso, CancellationToken ct) =>
     {
-      var validacion = await validator.ValidateAsync(dto, cancellationToken);
-      if (!validacion.IsValid) return Results.ValidationProblem(validacion.ToDictionary());
-      var resultado = await casoDeUso.EjecutarAsync(autorId, dto, cancellationToken);
-      return resultado is null ? Results.NotFound() : Results.Created((string?)null, resultado);
-    }).WithName("AgregarLibrosAutor");
+      var resultado = await caso.EjecutarAsync(autorId, dto, ct);
+      return resultado.ToHttpResult(valor => Results.Created((string?)null, valor));
+    })
+    .WithName("AgregarLibrosAutor")
+    .Produces<AutorConLibrosDto>(StatusCodes.Status201Created)
+    .ProducesValidationProblem()
+    .ProducesProblem(StatusCodes.Status404NotFound);
+
+    grupo.MapDelete("/{autorId:int}", async (int autorId, IEliminarAutorUseCase caso, CancellationToken ct) =>
+    {
+      var resultado = await caso.EjecutarAsync(autorId, ct);
+      return resultado.ToHttpResult(_ => Results.NoContent());
+    })
+    .WithName("EliminarAutor")
+    .Produces(StatusCodes.Status204NoContent)
+    .ProducesProblem(StatusCodes.Status404NotFound)
+    .ProducesProblem(StatusCodes.Status409Conflict);
 
     return grupo;
   }

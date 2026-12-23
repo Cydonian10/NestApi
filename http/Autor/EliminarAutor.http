@@ -1,0 +1,6 @@
+@host = http://localhost:5072
+# Sustituye el identificador por el del autor de prueba.
+@autorId = 0
+
+DELETE {{host}}/autores/{{autorId}}
+Accept: application/problem+json
