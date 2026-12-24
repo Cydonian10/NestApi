@@ -1,3 +1,4 @@
+using FluentValidation;
 using MinimalNow.Common;
 
 namespace MinimalNow.Features.Libros;
@@ -16,8 +17,13 @@ public static class LibroEnpoint
     .WithName("ListarLibros");
 
     grupo.MapPost("/", async (
-      CrearLibroDto dto, ICrearLibroUseCase caso, CancellationToken ct) =>
+      CrearLibroDto dto, IValidator<CrearLibroDto> validador,
+      ICrearLibroUseCase caso, CancellationToken ct) =>
     {
+      var validacion = await validador.ValidateAsync(dto, ct);
+      if (!validacion.IsValid)
+        return Error.Validacion(validacion).ToProblemDetails();
+
       var resultado = await caso.EjecutarAsync(dto, ct);
       return resultado.ToHttpResult(valor => Results.Created((string?)null, valor));
     })

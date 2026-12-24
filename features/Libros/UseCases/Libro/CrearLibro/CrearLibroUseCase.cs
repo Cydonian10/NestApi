@@ -1,31 +1,36 @@
-using FluentValidation;
 using MinimalNow.Common;
 using Microsoft.EntityFrameworkCore;
 using MinimalNow.Database;
+
 namespace MinimalNow.Features.Libros;
 
-public class CrearLibroUseCase(ApplicationDbContext dbContext, IValidator<CrearLibroDto> validator) : ICrearLibroUseCase
+public class CrearLibroUseCase(ApplicationDbContext dbContext) : ICrearLibroUseCase
 {
-  public async Task<Result<LibroDto, Error>> EjecutarAsync(CrearLibroDto dto, CancellationToken cancellationToken = default)
+  public async Task<Result<LibroDto>> EjecutarAsync(CrearLibroDto dto, CancellationToken cancellationToken = default)
   {
-    var validacion = await validator.ValidateAsync(dto, cancellationToken);
-    if (!validacion.IsValid)
-      return new Result<LibroDto, Error>.Failure(Error.Validacion(validacion));
+    var autoresSolicitados = dbContext.Autores.Where(a => dto.AutoresIds.Contains(a.Id));
+    var autores = await autoresSolicitados.ToListAsync(cancellationToken);
+    if (autores.Count != dto.AutoresIds.Count)
+      return LibroErrores.AutoresNoEncontrados;
 
-    var autores = await dbContext.Autores.Where(a => dto.AutoresIds.Contains(a.Id)).ToListAsync(cancellationToken);
-    if (autores.Count != dto.AutoresIds.Count) return new Result<LibroDto, Error>.Failure(LibroErrores.AutoresNoEncontrados);
     var libro = dto.ToEntity();
     foreach (var relacion in libro.LibrosAutores)
       relacion.Autor = autores.Single(a => a.Id == relacion.AutorId);
     dbContext.Libros.Add(libro);
+
     try
     {
       await dbContext.SaveChangesAsync(cancellationToken);
     }
-    catch (DbUpdateException error) when (error.EsReferenciaAutor())
+    catch (DbUpdateException)
     {
-      return new Result<LibroDto, Error>.Failure(LibroErrores.AutoresNoEncontrados);
+      // Un autor pudo eliminarse entre la consulta y el guardado.
+      if (await autoresSolicitados.CountAsync(cancellationToken) != dto.AutoresIds.Count)
+        return LibroErrores.AutoresNoEncontrados;
+
+      throw;
     }
-    return new Result<LibroDto, Error>.Success(libro.ToDto());
+
+    return libro.ToDto();
   }
 }

@@ -9,6 +9,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+
 builder.Services.AddProblemDetails(options =>
 {
     options.CustomizeProblemDetails = context =>
@@ -24,6 +25,7 @@ builder.Services.AddProblemDetails(options =>
         }
     };
 });
+
 builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = false);
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
@@ -32,6 +34,7 @@ builder.Services.AddScoped<IEliminarAutorUseCase, EliminarAutorUseCase>();
 builder.Services.AddScoped<IValidator<CrearAutorDto>, CrearAutorValidator>();
 builder.Services.AddScoped<ICrearAutorUseCase, CrearAutorUseCase>();
 builder.Services.AddScoped<IListarAutoresUseCase, ListarAutoresUseCase>();
+builder.Services.AddScoped<IObtenerAutorPorIdUseCase, ObtenerAutorPorIdUseCase>();
 builder.Services.AddScoped<IListarAutoresConLibrosUseCase, ListarAutoresConLibrosUseCase>();
 builder.Services.AddScoped<ICrearAutorConLibrosUseCase, CrearAutorConLibrosUseCase>();
 builder.Services.AddScoped<IAgregarLibrosAutorUseCase, AgregarLibrosAutorUseCase>();

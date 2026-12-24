@@ -5,5 +5,5 @@ namespace MinimalNow.Features.Autores;
 public interface ICrearAutorUseCase
 {
   /// <summary>Recibe los datos de un autor y devuelve el autor creado.</summary>
-  Task<Result<AutorDto, Error>> EjecutarAsync(CrearAutorDto dto, CancellationToken cancellationToken = default);
+  Task<Result<AutorDto>> EjecutarAsync(CrearAutorDto dto, CancellationToken cancellationToken = default);
 }

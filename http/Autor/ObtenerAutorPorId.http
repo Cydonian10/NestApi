@@ -1,0 +1,5 @@
+@host = http://localhost:5072
+@autorId = 10
+
+GET {{host}}/autores/{{autorId}}
+Accept: application/json

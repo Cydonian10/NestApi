@@ -3,11 +3,11 @@ namespace MinimalNow.Common;
 /// <summary>Traduce el resultado del caso de uso al contrato HTTP.</summary>
 public static class ResultExtensions
 {
-  public static IResult ToHttpResult<T>(this Result<T, Error> resultado, Func<T, IResult> exito) =>
+  public static IResult ToHttpResult<T>(this Result<T> resultado, Func<T, IResult> exito) =>
     resultado switch
     {
-      Result<T, Error>.Success(var valor) => exito(valor),
-      Result<T, Error>.Failure(var error) => error.ToProblemDetails(),
+      Result<T>.Success(var valor) => exito(valor),
+      Result<T>.Failure(var error) => error.ToProblemDetails(),
       _ => throw new InvalidOperationException("Resultado desconocido.")
     };
 

@@ -1,4 +1,3 @@
-using FluentValidation;
 using MinimalNow.Common;
 using Microsoft.EntityFrameworkCore;
 using MinimalNow.Database;
@@ -7,28 +6,32 @@ using MinimalNow.Features.Libros;
 namespace MinimalNow.Features.Autores;
 
 /// <summary>Crea libros y los asocia a un autor existente.</summary>
-public class AgregarLibrosAutorUseCase(ApplicationDbContext dbContext, IValidator<AgregarLibrosAutorDto> validator) : IAgregarLibrosAutorUseCase
+public class AgregarLibrosAutorUseCase(ApplicationDbContext dbContext) : IAgregarLibrosAutorUseCase
 {
   /// <inheritdoc />
-  public async Task<Result<AutorConLibrosDto, Error>> EjecutarAsync(int autorId, AgregarLibrosAutorDto dto, CancellationToken cancellationToken = default)
+  public async Task<Result<AutorConLibrosDto>> EjecutarAsync(int autorId, AgregarLibrosAutorDto dto, CancellationToken cancellationToken = default)
   {
-    var validacion = await validator.ValidateAsync(dto, cancellationToken);
-    if (!validacion.IsValid)
-      return new Result<AutorConLibrosDto, Error>.Failure(Error.Validacion(validacion));
-
-    var autor = await dbContext.Autores.FirstOrDefaultAsync(x => x.Id == autorId, cancellationToken);
-    if (autor is null) return new Result<AutorConLibrosDto, Error>.Failure(AutorErrores.NoEncontrado);
+    var autorSolicitado = dbContext.Autores.Where(x => x.Id == autorId);
+    var autor = await autorSolicitado.FirstOrDefaultAsync(cancellationToken);
+    if (autor is null)
+      return AutorErrores.NoEncontrado;
 
     var libros = dto.Libros.Select(datos => datos.ToEntity(autor)).ToList();
     dbContext.Libros.AddRange(libros);
+
     try
     {
       await dbContext.SaveChangesAsync(cancellationToken);
     }
-    catch (DbUpdateException error) when (error.EsReferenciaAutor())
+    catch (DbUpdateException)
     {
-      return new Result<AutorConLibrosDto, Error>.Failure(AutorErrores.NoEncontrado);
+      // El autor pudo eliminarse entre la consulta y el guardado.
+      if (!await autorSolicitado.AnyAsync(cancellationToken))
+        return AutorErrores.NoEncontrado;
+
+      throw;
     }
-    return new Result<AutorConLibrosDto, Error>.Success(autor.ToAutorConLibrosDto(libros));
+
+    return autor.ToAutorConLibrosDto(libros);
   }
 }
