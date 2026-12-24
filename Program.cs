@@ -45,6 +45,10 @@ builder.Services.AddScoped<ICrearLibroUseCase, CrearLibroUseCase>();
 builder.Services.AddScoped<IListarLibrosUseCase, ListarLibrosUseCase>();
 builder.Services.AddScoped<IValidator<CrearLibroDto>, CrearLibroValidator>();
 
+builder.Services.AddScoped<IAutorRepository, AutorRepository>();
+builder.Services.AddScoped<ILibroRepository, LibroRepository>();
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+
 var app = builder.Build();
 
 app.UseExceptionHandler();

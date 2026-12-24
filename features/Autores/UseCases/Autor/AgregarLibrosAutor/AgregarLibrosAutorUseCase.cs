@@ -6,27 +6,29 @@ using MinimalNow.Features.Libros;
 namespace MinimalNow.Features.Autores;
 
 /// <summary>Crea libros y los asocia a un autor existente.</summary>
-public class AgregarLibrosAutorUseCase(ApplicationDbContext dbContext) : IAgregarLibrosAutorUseCase
+public class AgregarLibrosAutorUseCase(IAutorRepository autorRepository, ILibroRepository libroRepository, IUnitOfWork unitOfWork) : IAgregarLibrosAutorUseCase
 {
   /// <inheritdoc />
   public async Task<Result<AutorConLibrosDto>> EjecutarAsync(int autorId, AgregarLibrosAutorDto dto, CancellationToken cancellationToken = default)
   {
-    var autorSolicitado = dbContext.Autores.Where(x => x.Id == autorId);
-    var autor = await autorSolicitado.FirstOrDefaultAsync(cancellationToken);
+    var autor = await autorRepository.GetById(autorId, cancellationToken);
+
     if (autor is null)
       return AutorErrores.NoEncontrado;
 
     var libros = dto.Libros.Select(datos => datos.ToEntity(autor)).ToList();
-    dbContext.Libros.AddRange(libros);
+
+    foreach (var libro in libros)
+      await libroRepository.Add(libro);
 
     try
     {
-      await dbContext.SaveChangesAsync(cancellationToken);
+      await unitOfWork.Save(cancellationToken);
     }
     catch (DbUpdateException)
     {
       // El autor pudo eliminarse entre la consulta y el guardado.
-      if (!await autorSolicitado.AnyAsync(cancellationToken))
+      if (!await autorRepository.Exists(autorId, cancellationToken))
         return AutorErrores.NoEncontrado;
 
       throw;

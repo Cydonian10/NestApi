@@ -1,4 +1,5 @@
 using MinimalNow.Features.Libros;
+using System.Globalization;
 
 namespace MinimalNow.Features.Autores;
 
@@ -20,7 +21,9 @@ public static class AutorMapper
   public static AutorEntity ToEntity(this CrearAutorDto dto) => new()
   {
     Nombre = dto.Nombre,
-    FechaNacimiento = dto.FechaNacimiento,
+    FechaNacimiento = dto.FechaNacimiento is null
+      ? null
+      : DateOnly.ParseExact(dto.FechaNacimiento, "yyyy-MM-dd", CultureInfo.InvariantCulture),
     CiudadOrigen = dto.CiudadOrigen,
     PaisOrigen = dto.PaisOrigen,
     Biografia = dto.Biografia

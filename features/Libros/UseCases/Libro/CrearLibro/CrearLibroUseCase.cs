@@ -1,31 +1,31 @@
 using MinimalNow.Common;
+using MinimalNow.Features.Autores;
 using Microsoft.EntityFrameworkCore;
 using MinimalNow.Database;
 
 namespace MinimalNow.Features.Libros;
 
-public class CrearLibroUseCase(ApplicationDbContext dbContext) : ICrearLibroUseCase
+public class CrearLibroUseCase(IAutorRepository autorRepository, ILibroRepository libroRepository, IUnitOfWork unitOfWork) : ICrearLibroUseCase
 {
   public async Task<Result<LibroDto>> EjecutarAsync(CrearLibroDto dto, CancellationToken cancellationToken = default)
   {
-    var autoresSolicitados = dbContext.Autores.Where(a => dto.AutoresIds.Contains(a.Id));
-    var autores = await autoresSolicitados.ToListAsync(cancellationToken);
+    var autores = await autorRepository.GetByIds(dto.AutoresIds, cancellationToken);
     if (autores.Count != dto.AutoresIds.Count)
       return LibroErrores.AutoresNoEncontrados;
 
     var libro = dto.ToEntity();
     foreach (var relacion in libro.LibrosAutores)
       relacion.Autor = autores.Single(a => a.Id == relacion.AutorId);
-    dbContext.Libros.Add(libro);
+    await libroRepository.Add(libro);
 
     try
     {
-      await dbContext.SaveChangesAsync(cancellationToken);
+      await unitOfWork.Save(cancellationToken);
     }
     catch (DbUpdateException)
     {
       // Un autor pudo eliminarse entre la consulta y el guardado.
-      if (await autoresSolicitados.CountAsync(cancellationToken) != dto.AutoresIds.Count)
+      if (await autorRepository.CountByIds(dto.AutoresIds, cancellationToken) != dto.AutoresIds.Count)
         return LibroErrores.AutoresNoEncontrados;
 
       throw;

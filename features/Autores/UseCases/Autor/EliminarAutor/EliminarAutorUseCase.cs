@@ -1,4 +1,3 @@
-using System.Data.Common;
 using Microsoft.EntityFrameworkCore;
 using MinimalNow.Common;
 using MinimalNow.Database;
@@ -6,26 +5,30 @@ using MinimalNow.Database;
 namespace MinimalNow.Features.Autores;
 
 /// <inheritdoc />
-public class EliminarAutorUseCase(ApplicationDbContext dbContext) : IEliminarAutorUseCase
+public class EliminarAutorUseCase(IAutorRepository autorRepository, IUnitOfWork unitOfWork) : IEliminarAutorUseCase
 {
   /// <inheritdoc />
   public async Task<Result<Unit>> EjecutarAsync(int autorId, CancellationToken cancellationToken = default)
   {
-    var librosDelAutor = dbContext.LibrosAutores.Where(x => x.AutorId == autorId);
-    if (await librosDelAutor.AnyAsync(cancellationToken))
+    if (await autorRepository.TieneLibros(autorId, cancellationToken))
       return AutorErrores.TieneLibros;
+
+    if (!await autorRepository.Delete(autorId, cancellationToken))
+      return AutorErrores.NoEncontrado;
 
     try
     {
-      var filas = await dbContext.Autores.Where(x => x.Id == autorId).ExecuteDeleteAsync(cancellationToken);
-      return filas == 0
-        ? AutorErrores.NoEncontrado
-        : new Unit();
+      await unitOfWork.Save(cancellationToken);
+      return new Unit();
     }
-    catch (DbException)
+    catch (DbUpdateConcurrencyException)
+    {
+      return AutorErrores.NoEncontrado;
+    }
+    catch (DbUpdateException)
     {
       // Otro proceso pudo asociar un libro después de la consulta.
-      if (await librosDelAutor.AnyAsync(cancellationToken))
+      if (await autorRepository.TieneLibros(autorId, cancellationToken))
         return AutorErrores.TieneLibros;
 
       throw;

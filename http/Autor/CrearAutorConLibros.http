@@ -5,12 +5,12 @@ Content-Type: application/json
 Accept: application/json
 
 {
-  "nombre": "Gabriel García Márquez",
-  "fechaNacimiento": "1927-03-06",
-  "ciudadOrigen": "Aracataca",
-  "paisOrigen": "Colombia",
+  "nombre": "Felipe Gavialn",
+  "fechaNacimiento": "1997-13-01",
+  "ciudadOrigen": "Jauja",
+  "paisOrigen": "Perú",
   "libros": [
-    { "titulo": "Cien años de soledad", "anioPublicacion": 1967 },
-    { "titulo": "El amor en los tiempos del cólera", "anioPublicacion": 1985 }
+    { "titulo": "La mosca de la ventana", "anioPublicacion": 1967 },
+    { "titulo": "El amor en tiempos del denge", "anioPublicacion": 1985 }
   ]
 }
