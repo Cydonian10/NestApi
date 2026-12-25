@@ -10,11 +10,24 @@ public class CrearAutorConLibrosUseCase(IAutorRepository autorRepository, ILibro
   {
     var autor = dto.ToEntity();
     var libros = dto.Libros.Select(datos => datos.ToEntity(autor)).ToList();
-    await autorRepository.Add(autor);
-    foreach (var libro in libros)
-      await libroRepository.Add(libro);
 
-    await unitOfWork.Save(cancellationToken);
+    await using var transaction = await unitOfWork.BeginTransactionAsync(cancellationToken);
+
+    try
+    {
+      await autorRepository.Add(autor);
+      foreach (var libro in libros)
+        await libroRepository.Add(libro);
+
+      await unitOfWork.Save(cancellationToken);
+      await transaction.CommitAsync(cancellationToken);
+    }
+    catch
+    {
+      await transaction.RollbackAsync(CancellationToken.None);
+      throw;
+    }
+
     return autor.ToAutorConLibrosDto(libros);
   }
 }

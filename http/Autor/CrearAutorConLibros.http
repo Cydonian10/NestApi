@@ -5,9 +5,9 @@ Content-Type: application/json
 Accept: application/json
 
 {
-  "nombre": "Felipe Gavialn",
-  "fechaNacimiento": "1997-13-01",
-  "ciudadOrigen": "Jauja",
+  "nombre": "mabel benito",
+  "fechaNacimiento": "2000-12-20",
+  "ciudadOrigen": "Huala",
   "paisOrigen": "Perú",
   "libros": [
     { "titulo": "La mosca de la ventana", "anioPublicacion": 1967 },
